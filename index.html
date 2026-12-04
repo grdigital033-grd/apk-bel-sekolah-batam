@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Bel Sekolah Otomatis - SD Negeri Batu Ampar</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .pulse-active {
+            animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse-ring {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: .85; transform: scale(1.02); }
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300 flex flex-col">
+
+    <!-- Top Header -->
+    <header class="bg-gradient-to-r from-blue-700 via-indigo-600 to-purple-700 dark:from-slate-800 dark:via-indigo-950 dark:to-slate-900 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap justify-between items-center gap-4">
+            <!-- School Info & Logo -->
+            <div class="flex items-center gap-3">
+                <div id="schoolLogoContainer" class="w-12 h-12 bg-white/15 dark:bg-white/10 backdrop-blur rounded-xl p-1 border border-white/25 flex items-center justify-center shadow-inner overflow-hidden shrink-0">
+                    <img id="headerLogoImg" src="https://placehold.co/100x100/991b1b/ffffff?text=SDN" alt="Logo SD Negeri Batu Ampar" class="w-full h-full object-contain drop-shadow">
+                </div>
+                <div>
+                    <h1 id="headerSchoolName" class="text-lg sm:text-xl font-bold tracking-wide leading-tight">SD NEGERI BATU AMPAR</h1>
+                    <p class="text-xs text-blue-100 dark:text-indigo-200 flex items-center gap-1.5">
+                        <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Sistem Bel Otomatis (Suara Manusia Realistis AI)
+                    </p>
+                </div>
+            </div>
+
+            <!-- Clock & Global Actions -->
+            <div class="flex items-center gap-4 ml-auto sm:ml-0">
+                <div class="text-right bg-white/10 dark:bg-black/30 backdrop-blur px-3.5 py-1.5 rounded-xl border border-white/10">
+                    <div id="realtimeClock" class="text-xl sm:text-2xl font-black font-mono tracking-wider">00:00:00</div>
+                    <div id="realtimeDate" class="text-[10px] sm:text-xs text-blue-100 dark:text-slate-300 uppercase font-medium">Senin, 10 Ags 2026</div>
+                </div>
+
+                <!-- Theme Switcher -->
+                <button id="themeToggleBtn" onclick="toggleDarkMode()" class="p-2.5 bg-white/10 hover:bg-white/20 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-xl transition border border-white/10 text-amber-300 dark:text-amber-400" title="Ubah Mode Tampilan">
+                    <i class="fa-solid fa-sun text-lg dark:hidden"></i>
+                    <i class="fa-solid fa-moon text-lg hidden dark:block"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Navigation Bar -->
+    <nav class="bg-white dark:bg-slate-800 shadow-md border-b border-slate-200 dark:border-slate-700 sticky top-[73px] z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex space-x-1 sm:space-x-4 overflow-x-auto py-2 no-scrollbar">
+                <button onclick="switchTab('beranda')" id="nav-beranda" class="nav-btn px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 transition whitespace-nowrap bg-indigo-600 text-white shadow-md">
+                    <i class="fa-solid fa-house"></i> Beranda
+                </button>
+                <button onclick="switchTab('jadwal')" id="nav-jadwal" class="nav-btn px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 transition whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">
+                    <i class="fa-solid fa-calendar-days"></i> Kelola Jadwal Bel
+                </button>
+                <button onclick="switchTab('kalimat')" id="nav-kalimat" class="nav-btn px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 transition whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">
+                    <i class="fa-solid fa-comment-dots"></i> Kostum Kalimat & Suara
+                </button>
+                <button onclick="switchTab('pengaturan')" id="nav-pengaturan" class="nav-btn px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 transition whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">
+                    <i class="fa-solid fa-sliders"></i> Pengaturan Sekolah
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Autoplay Audio Unlock Notice Banner -->
+    <div id="audioUnlockBanner" onclick="unlockAudioContext()" class="bg-amber-500 text-slate-900 px-4 py-2.5 text-center font-bold text-xs sm:text-sm cursor-pointer hover:bg-amber-400 transition flex items-center justify-center gap-2 shadow-md">
+        <i class="fa-solid fa-triangle-exclamation text-base animate-bounce"></i>
+        <span>Sistem memerlukan izin suara browser! Klik di sini untuk mengaktifkan Suara Bel Otomatis.</span>
+        <button class="bg-slate-900 text-white px-2.5 py-1 rounded-lg text-xs ml-2">Aktifkan Suara</button>
+    </div>
+
+    <!-- Active Ringing Overlay Banner -->
+    <div id="activeRingingBanner" class="hidden bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 text-white px-4 py-3 shadow-lg flex flex-wrap items-center justify-between gap-3 animate-pulse">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-bell animate-bounce"></i>
+            </div>
+            <div>
+                <div id="speechEngineStatusBadge" class="text-[10px] font-bold uppercase tracking-wider text-emerald-200 flex items-center gap-1">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> SUARA MANUSIA REALISTIS BERBUNYI
+                </div>
+                <div id="activeBellLabel" class="text-sm font-extrabold">--</div>
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <div class="flex items-end gap-1 h-5">
+                <span class="w-1 bg-white animate-pulse h-3 rounded"></span>
+                <span class="w-1 bg-white animate-pulse h-5 rounded"></span>
+                <span class="w-1 bg-white animate-pulse h-2 rounded"></span>
+                <span class="w-1 bg-white animate-pulse h-4 rounded"></span>
+            </div>
+            <button onclick="stopAudioImmediate()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs shadow transition">
+                <i class="fa-solid fa-stop"></i> Hentikan Suara
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow w-full">
+
+        <!-- TAB 1: BERANDA -->
+        <section id="tab-beranda" class="tab-content space-y-6">
+            <!-- System Status Banner -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Next Bell Countdown Card -->
+                <div class="md:col-span-2 bg-gradient-to-br from-indigo-600 via-blue-600 to-indigo-800 text-white p-6 rounded-2xl shadow-xl relative overflow-hidden flex flex-col justify-between">
+                    <div class="absolute -right-10 -bottom-10 opacity-10 text-9xl font-black select-none pointer-events-none">
+                        <i class="fa-solid fa-bell"></i>
+                    </div>
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="bg-white/20 backdrop-blur text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-clock"></i> Bel Berikutnya
+                            </span>
+                            <div class="flex items-center gap-2 bg-black/20 backdrop-blur px-3 py-1 rounded-full text-xs">
+                                <span>Sistem Bel Otomatis:</span>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="autoBellToggle" class="sr-only peer" checked onchange="toggleAutoBellSystem()">
+                                    <div class="w-9 h-5 bg-slate-400 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="nextBellContainer" class="my-2">
+                            <h2 id="nextBellTitle" class="text-2xl sm:text-3xl font-extrabold mb-1">Menghitung Jadwal...</h2>
+                            <p id="nextBellTime" class="text-blue-100 text-base font-medium">Jam: --:--</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-white/20 flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <p class="text-xs text-blue-200">Hitung Mundur Bunyi Bel:</p>
+                            <div id="nextBellCountdown" class="text-2xl sm:text-3xl font-mono font-black tracking-widest text-amber-300">
+                                00:00:00
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="simulateAutoBellIn5Sec()" class="bg-indigo-900/60 hover:bg-indigo-900/90 text-blue-100 border border-blue-300/30 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 active:scale-95">
+                                <i class="fa-solid fa-stopwatch text-amber-300"></i> Uji Coba Otomatis (5s)
+                            </button>
+                            <button onclick="testManualBell()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm shadow-lg transition flex items-center gap-1.5 active:scale-95">
+                                <i class="fa-solid fa-volume-high"></i> Tes Bunyi Sekarang
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Control Card -->
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-bolt text-amber-500"></i> Kontrol Cepat
+                        </h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+                            Pilih suara bel pembuka dan putar pengumuman darurat atau khusus kapan saja secara manual.
+                        </p>
+                        
+                        <!-- Chime Sound Type Selector -->
+                        <div class="space-y-2.5">
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">Pilihan Nada Awal Bel (Realistis & Intro Musik 5 Detik):</label>
+                            <div class="flex gap-2">
+                                <select id="quickChimeSelect" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm font-medium focus:ring-2 focus:ring-indigo-500">
+                                    <option value="tingtong">1. Ting Tong Lonceng Meja (Desk Bell Ting!)</option>
+                                    <option value="dingdong">2. Ding Dong 4 Nada (Airport / Mall Chime)</option>
+                                    <option value="kring">3. Kring Lonceng Listrik Sekolah (Electric Bell)</option>
+                                    <option value="airport3">4. Ding Dong 3 Nada (Stasiun / Informasi)</option>
+                                    <option value="hotelbell">5. Lonceng Resepsionis Ganda (Ting-Ting!)</option>
+                                    <option value="westminster">6. Lonceng Menara Jam (Westminster Chime)</option>
+                                    <option value="xylophone">7. Xylophone Ceria (Anak SD)</option>
+                                    <option value="trumpet">8. Terompet Fanfare (Apel & Upacara)</option>
+                                    <option value="orchestra">9. Orkestra Simfoni (Pulang Sekolah)</option>
+                                    <option value="siren">10. Sirene Alarm Darurat (Hi-Lo)</option>
+                                    <option value="music_part1">11. Intro Musik 5s - Part 1: Crystalline Chime Synth</option>
+                                    <option value="music_part2">12. Intro Musik 5s - Part 2: Xylophone Synth-Pop Ceria</option>
+                                    <option value="music_part3">13. Intro Musik 5s - Part 3: Majestic Brass Anthem</option>
+                                    <option value="music_part4">14. Intro Musik 5s - Part 4: Morning Digital Protocol</option>
+                                    <option value="music_part5">15. Intro Musik 5s - Part 5: Serene Ambient Outro</option>
+                                </select>
+                                <button onclick="previewSelectedChimeOnly()" class="bg-indigo-100 hover:bg-indigo-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-indigo-700 dark:text-indigo-300 px-3 py-2 rounded-xl font-bold text-xs transition shrink-0 flex items-center gap-1" title="Dengarkan Nada Bel Saja">
+                                    <i class="fa-solid fa-music"></i> Nada
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 mt-4">
+                        <button onclick="playCustomTextImmediate()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-4 rounded-xl shadow transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-bullhorn"></i> Bunyikan Bel & Kalimat Utama
+                        </button>
+                        <button onclick="stopAudioImmediate()" class="w-full bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 font-semibold py-2 px-4 rounded-xl border border-rose-200 dark:border-rose-900 transition flex items-center justify-center gap-2 text-xs">
+                            <i class="fa-solid fa-circle-stop"></i> Hentikan Suara Bel Sekarang
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MANUAL BELL BUTTONS (TOMBOL 1 - 10) -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-6 space-y-4">
+                <div class="flex flex-wrap justify-between items-center gap-3">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                            <i class="fa-solid fa-grip text-amber-500"></i> Bel Manual Pilihan (Tombol 1 - 10)
+                        </h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Tekan tombol persegi di bawah untuk membunyikan bel & pengumuman khusus secara langsung. Klik tombol edit untuk mengubah isi kalimat.</p>
+                    </div>
+                    <span class="text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 px-3 py-1 rounded-full border border-amber-300 dark:border-amber-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i> Suara Manusia Realistis
+                    </span>
+                </div>
+
+                <!-- 10 Color-Coded Square Buttons Grid -->
+                <div id="manualButtonsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5">
+                    <!-- Populated dynamically by JS -->
+                </div>
+            </div>
+
+            <!-- Schedule List for Today -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-6">
+                <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                            <i class="fa-solid fa-list-check text-indigo-500"></i> Jadwal Bel Hari Ini (<span id="currentDayName">Senin</span>)
+                        </h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Daftar bel yang terdaftar untuk berbunyi pada hari ini.</p>
+                    </div>
+                    <button onclick="switchTab('jadwal')" class="text-xs bg-indigo-50 dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-100 font-bold px-3 py-2 rounded-lg transition">
+                        + Tambah / Edit Jadwal
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-50 dark:bg-slate-700/50 text-slate-500 dark:text-slate-400 uppercase text-[11px] font-bold tracking-wider">
+                            <tr>
+                                <th class="px-4 py-3 rounded-l-xl">Waktu</th>
+                                <th class="px-4 py-3">Nama Kegiatan / Keterangan</th>
+                                <th class="px-4 py-3">Suara Awal Bel</th>
+                                <th class="px-4 py-3">Kalimat Pengumuman</th>
+                                <th class="px-4 py-3 text-center">Status</th>
+                                <th class="px-4 py-3 rounded-r-xl text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="todayScheduleTableBody" class="divide-y divide-slate-100 dark:divide-slate-700/50">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: KELOLA JADWAL BEL -->
+        <section id="tab-jadwal" class="tab-content hidden space-y-6">
+            <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-6">
+                <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                            <i class="fa-solid fa-calendar-plus text-indigo-500"></i> Daftar Semua Jadwal Bel
+                        </h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Kelola jam bel berbunyi otomatis untuk jam masuk, istirahat, pergantian jam, dan pulang.</p>
+                    </div>
+                    <button onclick="openScheduleModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2.5 rounded-xl shadow-md transition text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Tambah Jadwal Baru
+                    </button>
+                </div>
+
+                <!-- Days Filter Pills -->
+                <div class="flex gap-2 overflow-x-auto pb-4 no-scrollbar border-b border-slate-100 dark:border-slate-700 mb-6">
+                    <button onclick="filterScheduleByDay('semua')" id="filter-semua" class="filter-day-btn active px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-indigo-600 text-white">Semua Hari</button>
+                    <button onclick="filterScheduleByDay('Senin')" id="filter-Senin" class="filter-day-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Senin</button>
+                    <button onclick="filterScheduleByDay('Selasa')" id="filter-Selasa" class="filter-day-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Selasa</button>
+                    <button onclick="filterScheduleByDay('Rabu')" id="filter-Rabu" class="filter-day-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Rabu</button>
+                    <button onclick="filterScheduleByDay('Kamis')" id="filter-Kamis" class="filter-day-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Kamis</button>
+                    <button onclick="filterScheduleByDay('Jumat')" id="filter-Jumat" class="filter-day-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Jumat</button>
+                    <button onclick="filterScheduleByDay('Sabtu')" id="filter-Sabtu" class="filter-day-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Sabtu</button>
+                </div>
+
+                <!-- Table All Schedules -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-50 dark:bg-slate-700/50 text-slate-500 dark:text-slate-400 uppercase text-[11px] font-bold tracking-wider">
+                            <tr>
+                                <th class="px-4 py-3 rounded-l-xl">Waktu</th>
+                                <th class="px-4 py-3">Nama Kegiatan</th>
+                                <th class="px-4 py-3">Hari Berlaku</th>
+                                <th class="px-4 py-3">Suara Bel</th>
+                                <th class="px-4 py-3">Kalimat Pengumuman</th>
+                                <th class="px-4 py-3 text-center">Aktif</th>
+                                <th class="px-4 py-3 rounded-r-xl text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="allScheduleTableBody" class="divide-y divide-slate-100 dark:divide-slate-700/50">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: KOSTUM KALIMAT & SUARA -->
+        <section id="tab-kalimat" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                <!-- Voice Engine Settings -->
+                <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-6 space-y-5">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                            <i class="fa-solid fa-microphone-lines text-indigo-500"></i> Pengaturan Suara Manusia Realistis
+                        </h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Teknologi AI Text-To-Speech menghasilkan suara manusia dewasa yang alami dan ramah.</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- AI Speech Engine Mode Switcher -->
+                        <div class="bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-slate-700/60 dark:to-indigo-950/40 p-4 rounded-xl border border-indigo-100 dark:border-indigo-900/50 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <label class="font-extrabold text-xs text-indigo-900 dark:text-indigo-200 uppercase tracking-wider flex items-center gap-1.5">
+                                    <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i> Mode Suara AI Realistis (Gemini Engine)
+                                </label>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="useGeminiTtsToggle" class="sr-only peer" checked onchange="toggleEngineMode()">
+                                    <div class="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
+                                </label>
+                            </div>
+                            <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                                Diaktifkan: Suara diproses menggunakan AI manusia dewasa realistis. Jika offline, otomatis kembali ke suara perangkat lokal.
+                            </p>
+                        </div>
+
+                        <!-- Persona Real Voice Selection -->
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Pilih Karakter Suara Realistis (AI Personas):</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="border dark:border-slate-700 p-3 rounded-xl flex items-center gap-3 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+                                    <input type="radio" name="aiVoiceName" value="Kore" class="text-indigo-600 focus:ring-indigo-500" checked onchange="updateAiVoicePersona('Kore')">
+                                    <div>
+                                        <div class="font-bold text-sm">Kore</div>
+                                        <div class="text-[10px] text-slate-500 dark:text-slate-400">Wanita Dewasa (Realistis & Jernih)</div>
+                                    </div>
+                                </label>
+                                <label class="border dark:border-slate-700 p-3 rounded-xl flex items-center gap-3 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+                                    <input type="radio" name="aiVoiceName" value="Fenrir" class="text-indigo-600 focus:ring-indigo-500" onchange="updateAiVoicePersona('Fenrir')">
+                                    <div>
+                                        <div class="font-bold text-sm">Fenrir</div>
+                                        <div class="text-[10px] text-slate-500 dark:text-slate-400">Pria Dewasa (Wibawa & Tegas)</div>
+                                    </div>
+                                </label>
+                                <label class="border dark:border-slate-700 p-3 rounded-xl flex items-center gap-3 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+                                    <input type="radio" name="aiVoiceName" value="Aoede" class="text-indigo-600 focus:ring-indigo-500" onchange="updateAiVoicePersona('Aoede')">
+                                    <div>
+                                        <div class="font-bold text-sm">Aoede</div>
+                                        <div class="text-[10px] text-slate-500 dark:text-slate-400">Wanita Dewasa (Ramah & Soft)</div>
+                                    </div>
+                                </label>
+                                <label class="border dark:border-slate-700 p-3 rounded-xl flex items-center gap-3 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700 transition">
+                                    <input type="radio" name="aiVoiceName" value="Puck" class="text-indigo-600 focus:ring-indigo-500" onchange="updateAiVoicePersona('Puck')">
+                                    <div>
+                                        <div class="font-bold text-sm">Puck</div>
+                                        <div class="text-[10px] text-slate-500 dark:text-slate-400">Pria Dewasa (Hangat & Alami)</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Cadangan Perangkat Lokal (Fallback Offline Voice):</label>
+                            <select id="voiceSelect" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm font-medium focus:ring-2 focus:ring-indigo-500">
+                                <!-- Populated dynamically by JS SpeechSynthesis -->
+                            </select>
+                        </div>
+
+                        <!-- Prefix Default Config -->
+                        <div class="bg-slate-50 dark:bg-slate-700/50 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Awalan Kalimat Default:</label>
+                            <input type="text" id="sentencePrefix" value="Perhatian Kepada Murid SD Negeri Batu Ampar." class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-sm font-medium focus:ring-2 focus:ring-indigo-500">
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Kalimat ini selalu diucapkan pertama sebelum isi pengumuman.</p>
+                        </div>
+
+                        <button onclick="testSpeechSample()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 rounded-xl shadow transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-play"></i> Tes Suara Manusia Realistis
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Custom Sentences Library -->
+                <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-6 space-y-5">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                                <i class="fa-solid fa-quote-right text-indigo-500"></i> Pustaka Kalimat Kustom
+                            </h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Buat template kalimat bel untuk dipakai berulang kali.</p>
+                        </div>
+                        <button onclick="openCustomSentenceModal()" class="text-xs bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3 py-2 rounded-xl transition">
+                            + Tambah Kalimat
+                        </button>
+                    </div>
+
+                    <div id="customSentencesList" class="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+                        <!-- Dynamic list items -->
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- TAB 4: PENGATURAN SEKOLAH -->
+        <section id="tab-pengaturan" class="tab-content hidden space-y-6">
+            <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-6 max-w-3xl mx-auto space-y-6">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                        <i class="fa-solid fa-school text-indigo-500"></i> Pengaturan Identitas & Zona Waktu
+                    </h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Sesuaikan profil SD Negeri Batu Ampar serta zona waktu perangkat.</p>
+                </div>
+
+                <form id="schoolSettingsForm" onsubmit="saveSchoolSettings(event)" class="space-y-5">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Nama Sekolah:</label>
+                        <input type="text" id="inputSchoolName" value="SD NEGERI BATU AMPAR" required class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Logo Sekolah (Upload / File Gambar):</label>
+                        <div class="flex items-center gap-4">
+                            <div class="w-16 h-16 rounded-xl border border-slate-300 dark:border-slate-600 p-1 flex items-center justify-center bg-slate-50 dark:bg-slate-700 overflow-hidden shrink-0">
+                                <img id="previewLogo" src="https://placehold.co/100x100/991b1b/ffffff?text=SDN" alt="Preview Logo Sekolah" class="w-full h-full object-contain">
+                            </div>
+                            <input type="file" id="inputSchoolLogo" accept="image/*" onchange="handleLogoUpload(event)" class="text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 dark:file:bg-slate-700 dark:file:text-slate-200">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Zona Waktu:</label>
+                        <select id="selectTimezone" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-indigo-500">
+                            <option value="Asia/Jakarta">WIB (Waktu Indonesia Barat - UTC+7)</option>
+                            <option value="Asia/Makassar" selected>WITA (Waktu Indonesia Tengah - UTC+8)</option>
+                            <option value="Asia/Jayapura">WIT (Waktu Indonesia Timur - UTC+9)</option>
+                        </select>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 dark:border-slate-700 flex justify-end gap-3">
+                        <button type="button" onclick="resetToDefaultData()" class="px-4 py-2.5 rounded-xl border border-rose-300 text-rose-600 hover:bg-rose-50 text-xs font-bold transition">
+                            Reset ke Data Bawaan SD
+                        </button>
+                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-6 py-2.5 rounded-xl shadow-md transition text-sm">
+                            Simpan Perubahan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL: Tambah / Edit Jadwal Bel -->
+    <div id="scheduleModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-5 border border-slate-200 dark:border-slate-700 animate-in fade-in zoom-in duration-200">
+            <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-700 pb-3">
+                <h3 id="modalScheduleTitle" class="text-lg font-bold text-slate-800 dark:text-slate-100">Tambah Jadwal Bel Baru</h3>
+                <button onclick="closeScheduleModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xl font-bold">&times;</button>
+            </div>
+
+            <form id="scheduleForm" onsubmit="saveScheduleItem(event)" class="space-y-4">
+                <input type="hidden" id="editScheduleId" value="">
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Jam Bel (HH:MM):</label>
+                    <input type="time" id="formTime" required class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2 text-sm font-mono font-bold focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Nama Kegiatan / Keterangan Bel:</label>
+                    <input type="text" id="formLabel" placeholder="Contoh: Masuk Kelas, Istirahat Pertama, Pulang" required class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Hari Berlaku:</label>
+                    <div class="grid grid-cols-3 gap-2 text-xs">
+                        <label class="flex items-center gap-1.5 font-medium"><input type="checkbox" value="Senin" class="dayCheckbox accent-indigo-600"> Senin</label>
+                        <label class="flex items-center gap-1.5 font-medium"><input type="checkbox" value="Selasa" class="dayCheckbox accent-indigo-600"> Selasa</label>
+                        <label class="flex items-center gap-1.5 font-medium"><input type="checkbox" value="Rabu" class="dayCheckbox accent-indigo-600"> Rabu</label>
+                        <label class="flex items-center gap-1.5 font-medium"><input type="checkbox" value="Kamis" class="dayCheckbox accent-indigo-600"> Kamis</label>
+                        <label class="flex items-center gap-1.5 font-medium"><input type="checkbox" value="Jumat" class="dayCheckbox accent-indigo-600"> Jumat</label>
+                        <label class="flex items-center gap-1.5 font-medium"><input type="checkbox" value="Sabtu" class="dayCheckbox accent-indigo-600"> Sabtu</label>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Suara Pembuka Bel:</label>
+                    <select id="formChime" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-indigo-500">
+                        <option value="tingtong">1. Ting Tong Lonceng Meja (Desk Bell Ting!)</option>
+                        <option value="dingdong">2. Ding Dong 4 Nada (Airport / Mall Chime)</option>
+                        <option value="kring">3. Kring Lonceng Listrik Sekolah (Electric Bell)</option>
+                        <option value="airport3">4. Ding Dong 3 Nada (Stasiun / Informasi)</option>
+                        <option value="hotelbell">5. Lonceng Resepsionis Ganda (Ting-Ting!)</option>
+                        <option value="westminster">6. Lonceng Menara Jam (Westminster Chime)</option>
+                        <option value="xylophone">7. Xylophone Ceria (Anak SD)</option>
+                        <option value="trumpet">8. Terompet Fanfare (Apel & Upacara)</option>
+                        <option value="orchestra">9. Orkestra Simfoni (Pulang Sekolah)</option>
+                        <option value="siren">10. Sirene Alarm Darurat (Hi-Lo)</option>
+                        <option value="music_part1">11. Intro Musik 5s - Part 1: Crystalline Chime Synth</option>
+                        <option value="music_part2">12. Intro Musik 5s - Part 2: Xylophone Synth-Pop Ceria</option>
+                        <option value="music_part3">13. Intro Musik 5s - Part 3: Majestic Brass Anthem</option>
+                        <option value="music_part4">14. Intro Musik 5s - Part 4: Morning Digital Protocol</option>
+                        <option value="music_part5">15. Intro Musik 5s - Part 5: Serene Ambient Outro</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Kalimat Pengumuman (TTS):</label>
+                    <textarea id="formSpeechText" rows="2" placeholder="Saatnya masuk kelas..." class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-3">
+                    <button type="button" onclick="closeScheduleModal()" class="px-4 py-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-bold">Batal</button>
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-5 py-2 rounded-xl shadow transition text-xs">Simpan Jadwal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Tambah Kalimat Kustom -->
+    <div id="customSentenceModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 border border-slate-200 dark:border-slate-700">
+            <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-700 pb-3">
+                <h3 class="text-lg font-bold text-slate-800 dark:text-slate-100">Tambah Kalimat Kustom Baru</h3>
+                <button onclick="closeCustomSentenceModal()" class="text-slate-400 text-xl font-bold">&times;</button>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Judul Kalimat:</label>
+                <input type="text" id="sentenceTitle" placeholder="Contoh: Pengumuman Upacara" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Isi Pesan / Pengumuman:</label>
+                <textarea id="sentenceBody" rows="3" placeholder="Tulis pesan lengkap di sini..." class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm"></textarea>
+            </div>
+            <div class="flex justify-end gap-3 pt-2">
+                <button onclick="closeCustomSentenceModal()" class="px-4 py-2 rounded-xl text-slate-500 text-xs font-bold">Batal</button>
+                <button onclick="saveNewCustomSentence()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-5 py-2 rounded-xl text-xs">Simpan Kalimat</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Edit Tombol Bel Manual (1 - 10) -->
+    <div id="editManualButtonModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 border border-slate-200 dark:border-slate-700">
+            <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-700 pb-3">
+                <h3 id="editManualModalTitle" class="text-lg font-bold text-slate-800 dark:text-slate-100">Edit Tombol Bel Manual</h3>
+                <button onclick="closeEditManualButtonModal()" class="text-slate-400 text-xl font-bold">&times;</button>
+            </div>
+            <form id="editManualButtonForm" onsubmit="saveManualButtonEdit(event)" class="space-y-4">
+                <input type="hidden" id="editManualId">
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Judul Singkat Tombol:</label>
+                    <input type="text" id="manualLabelInput" required class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2 text-sm font-bold focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Suara Pembuka Bel:</label>
+                    <select id="manualChimeSelect" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-indigo-500">
+                        <option value="tingtong">1. Ting Tong Lonceng Meja (Desk Bell Ting!)</option>
+                        <option value="dingdong">2. Ding Dong 4 Nada (Airport / Mall Chime)</option>
+                        <option value="kring">3. Kring Lonceng Listrik Sekolah (Electric Bell)</option>
+                        <option value="airport3">4. Ding Dong 3 Nada (Stasiun / Informasi)</option>
+                        <option value="hotelbell">5. Lonceng Resepsionis Ganda (Ting-Ting!)</option>
+                        <option value="westminster">6. Lonceng Menara Jam (Westminster Chime)</option>
+                        <option value="xylophone">7. Xylophone Ceria (Anak SD)</option>
+                        <option value="trumpet">8. Terompet Fanfare (Apel & Upacara)</option>
+                        <option value="orchestra">9. Orkestra Simfoni (Pulang Sekolah)</option>
+                        <option value="siren">10. Sirene Alarm Darurat (Hi-Lo)</option>
+                        <option value="music_part1">11. Intro Musik 5s - Part 1: Crystalline Chime Synth</option>
+                        <option value="music_part2">12. Intro Musik 5s - Part 2: Xylophone Synth-Pop Ceria</option>
+                        <option value="music_part3">13. Intro Musik 5s - Part 3: Majestic Brass Anthem</option>
+                        <option value="music_part4">14. Intro Musik 5s - Part 4: Morning Digital Protocol</option>
+                        <option value="music_part5">15. Intro Musik 5s - Part 5: Serene Ambient Outro</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">Isi Kalimat Suara Pengumuman (TTS):</label>
+                    <textarea id="manualTextInput" rows="3" required class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-xl px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeEditManualButtonModal()" class="px-4 py-2 rounded-xl text-slate-500 text-xs font-bold">Batal</button>
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-5 py-2 rounded-xl text-xs shadow transition">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 border border-slate-700">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+        <span id="toastMessage" class="text-sm font-semibold">Notifikasi</span>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        /* ==========================================================================
+           STATE & CONFIGURATION MANAGEMENT
+           ========================================================================== */
+        const DEFAULT_SCHOOL_NAME = "SD NEGERI BATU AMPAR";
+        // High-precision SVG vector recreation of Logo SDN Batu Ampar - Kabupaten Tanah Bumbu
+        const DEFAULT_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 440">
+            <defs>
+                <path id="curveTop" d="M 85,165 A 125,115 0 0,1 315,165" />
+                <linearGradient id="mountainGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#86efac"/>
+                    <stop offset="50%" stop-color="#4ade80"/>
+                    <stop offset="100%" stop-color="#15803d"/>
+                </linearGradient>
+            </defs>
+            <!-- Outer Crimson Shield Border -->
+            <path d="M 45,65 L 200,20 L 355,65 L 355,250 C 355,335 280,388 200,422 C 120,388 45,335 45,250 Z" fill="#991b1b"/>
+            <!-- Black Inner Frame -->
+            <path d="M 56,74 L 200,32 L 344,74 L 344,248 C 344,326 274,376 200,408 C 126,376 56,326 56,248 Z" fill="#09090b"/>
+            <!-- Inner Crimson Shield Body -->
+            <path d="M 65,81 L 200,42 L 335,81 L 335,245 C 335,318 269,365 200,396 C 131,365 65,318 65,245 Z" fill="#991b1b"/>
+            <!-- Curved Header Text: KABUPATEN TANAH BUMBU -->
+            <text fill="#ffffff" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="22.5" letter-spacing="1.2">
+                <textPath href="#curveTop" startOffset="50%" text-anchor="middle">KABUPATEN TANAH BUMBU</textPath>
+            </text>
+            <!-- Open Book Emblem (White, Light Blue & Green Pages) -->
+            <g transform="translate(200, 185)">
+                <!-- Left Pages -->
+                <path d="M 0,0 C -22,-12 -46,-10 -65,-4 L -72,-35 C -50,-42 -22,-40 0,-22 Z" fill="#ffffff"/>
+                <path d="M 0,0 C -20,-15 -42,-16 -58,-12 L -64,-45 C -44,-50 -20,-45 0,-22 Z" fill="#38bdf8"/>
+                <path d="M 0,0 C -18,-18 -38,-22 -52,-20 L -56,-55 C -38,-58 -18,-48 0,-22 Z" fill="#16a34a"/>
+                <path d="M -12,-14 L -48,-22 M -14,-26 L -50,-36 M -16,-38 L -52,-48" stroke="#991b1b" stroke-width="3" stroke-linecap="round"/>
+                <!-- Right Pages -->
+                <path d="M 0,0 C 22,-12 46,-10 65,-4 L 72,-35 C 50,-42 22,-40 0,-22 Z" fill="#ffffff"/>
+                <path d="M 0,0 C 20,-15 42,-16 58,-12 L 64,-45 C 44,-50 20,-45 0,-22 Z" fill="#38bdf8"/>
+                <path d="M 0,0 C 18,-18 38,-22 52,-20 L 56,-55 C 38,-58 18,-48 0,-22 Z" fill="#16a34a"/>
+                <path d="M 12,-14 L 48,-22 M 14,-26 L 50,-36 M 16,-38 L 52,-48" stroke="#991b1b" stroke-width="3" stroke-linecap="round"/>
+            </g>
+            <!-- Three Green Mountain Peaks -->
+            <path d="M 78,255 L 142,202 L 178,225 L 200,185 L 245,222 L 265,208 L 315,255 Z" fill="url(#mountainGrad)" stroke="#14532d" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M 200,185 L 188,222 L 218,255 L 130,255 Z" fill="#bbf7d0" opacity="0.55"/>
+            <path d="M 142,202 L 155,225 L 125,255 L 78,255 Z" fill="#dcfce7" opacity="0.5"/>
+            <!-- Winding River with Stones -->
+            <path d="M 182,256 C 215,262 238,274 202,288 C 165,302 152,315 205,326 C 242,334 228,348 188,354 L 222,354 C 254,346 258,328 218,318 C 178,308 186,298 222,285 C 252,272 232,258 195,256 Z" fill="#ffffff" stroke="#09090b" stroke-width="2"/>
+            <ellipse cx="226" cy="278" rx="8" ry="5" fill="#71717a" stroke="#27272a" stroke-width="1.5"/>
+            <ellipse cx="195" cy="318" rx="9" ry="5.5" fill="#71717a" stroke="#27272a" stroke-width="1.5"/>
+            <ellipse cx="222" cy="342" rx="7" ry="4" fill="#71717a" stroke="#27272a" stroke-width="1.5"/>
+            <!-- Bottom White Ribbon Banner -->
+            <path d="M 52,330 L 96,338 L 92,374 L 46,364 L 62,348 Z" fill="#ffffff" stroke="#450a0a" stroke-width="2.5"/>
+            <path d="M 348,330 L 304,338 L 308,374 L 354,364 L 338,348 Z" fill="#ffffff" stroke="#450a0a" stroke-width="2.5"/>
+            <path d="M 88,326 Q 200,348 312,326 L 316,374 Q 200,396 84,374 Z" fill="#ffffff" stroke="#450a0a" stroke-width="3"/>
+            <text x="200" y="366" fill="#7f1d1d" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="25" text-anchor="middle" letter-spacing="0.8">SDN BATU AMPAR</text>
+        </svg>`;
+        const DEFAULT_LOGO = `data:image/svg+xml;utf8,${encodeURIComponent(DEFAULT_LOGO_SVG)}`;
+        const apiKey = ""; // Built-in runtime API environment
+
+        let currentTab = 'beranda';
+        let autoBellEnabled = true;
+        let selectedDayFilter = 'semua';
+        let audioContext = null;
+        let audioUnlocked = false;
+        let lastTriggeredMinute = '';
+        let activeAudioElement = null;
+
+        // Default Bell Schedules for SD Negeri Batu Ampar
+        const defaultSchedules = [
+            { id: '1', time: '07:15', label: 'Bel Masuk Kelas & Berdoa Pagi', days: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'], chime: 'tingtong', speechText: 'Saatnya masuk kelas dan memulai pelajaran.', active: true },
+            { id: '2', time: '09:30', label: 'Istirahat Pertama', days: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Sabtu'], chime: 'dingdong', speechText: 'Saatnya istirahat pertama. Selamat menikmati waktu istirahat.', active: true },
+            { id: '3', time: '10:00', label: 'Masuk Kembali Setelah Istirahat', days: ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Sabtu'], chime: 'tingtong', speechText: 'Waktu istirahat telah selesai. Silakan kembali ke kelas masing-masing.', active: true },
+            { id: '4', time: '12:00', label: 'Jam Pulang Sekolah', days: ['Senin', 'Selasa', 'Rabu', 'Kamis'], chime: 'dingdong', speechText: 'Pelajaran hari ini telah selesai. Selamat jalan dan hati-hati di jalan.', active: true },
+            { id: '5', time: '11:00', label: 'Jam Pulang Hari Jumat', days: ['Jumat'], chime: 'dingdong', speechText: 'Pelajaran hari Jumat telah selesai. Selamat berakhir pekan.', active: true },
+        ];
+
+        // Default Custom Sentences
+        const defaultSentences = [
+            { id: 's1', title: 'Persiapan Masuk Kelas', text: 'Perhatian Kepada Murid SD Negeri Batu Ampar. Saatnya masuk ke dalam kelas. Rapikan barisan Anda.' },
+            { id: 's2', title: 'Waktu Istirahat Pertama', text: 'Perhatian Kepada Murid SD Negeri Batu Ampar. Waktu istirahat telah tiba. Manfaatkan waktu dengan tertib.' },
+            { id: 's3', title: 'Persiapan Pulang Sekolah', text: 'Perhatian Kepada Murid SD Negeri Batu Ampar. Pelajaran telah selesai, mari berdoa sebelum pulang.' },
+            { id: 's4', title: 'Panggilan Apel Pagi', text: 'Perhatian Kepada Seluruh Murid SD Negeri Batu Ampar. Segera berkumpul di halaman sekolah untuk mengikuti apel pagi.' }
+        ];
+
+        // Default 10 Manual Buttons Setup (Mapped to the 3 requested bell types & matching variations)
+        const defaultManualButtons = [
+            { id: 1, color: 'from-blue-600 to-indigo-700', icon: 'fa-door-open', label: 'Masuk Kelas', text: 'Saatnya masuk ke dalam kelas. rapikan barisan dan berdoa bersama.', chime: 'kring' },
+            { id: 2, color: 'from-emerald-500 to-teal-700', icon: 'fa-mug-hot', label: 'Istirahat 1', text: 'Waktu Istirahat Pertama telah tiba. manfaatkan waktu dengan sebaik-baiknya', chime: 'dingdong' },
+            { id: 3, color: 'from-amber-500 to-orange-600', icon: 'fa-utensils', label: 'Makan Gratis (MBG)', text: 'Saatnya MBG. MBG Makan Bergizi Gratis', chime: 'tingtong' },
+            { id: 4, color: 'from-cyan-600 to-blue-700', icon: 'fa-book-open', label: 'Masuk Kembali', text: 'Masuk Kembali. selamat belajar dan tetap semangat', chime: 'kring' },
+            { id: 5, color: 'from-pink-500 to-rose-600', icon: 'fa-face-smile', label: 'Istirahat 2', text: 'Saatnya Istirahat Kedua. tetap bahagia dan jangan lupa senyum semangatnya.', chime: 'airport3' },
+            { id: 6, color: 'from-purple-600 to-indigo-800', icon: 'fa-house-user', label: 'Pulang Sekolah', text: 'Pelajaran Telah Selesai. Waktunya pulang, Ayah dan Ibu menunggu di rumah dan hati-hati dijalan', chime: 'dingdong' },
+            { id: 7, color: 'from-violet-600 to-purple-800', icon: 'fa-users', label: 'Kumpul Lapangan', text: 'Murid murid diharapkan kumpul dilapangan segera mungkin.', chime: 'hotelbell' },
+            { id: 8, color: 'from-teal-600 to-emerald-800', icon: 'fa-mosque', label: 'Shalat Zuhur', text: 'Saatnya persiapan Shalat Zuhur Berjamaan. Murid Kelas 4 sampai 6 diharapkan segera ke Musola Sekolah.', chime: 'westminster' },
+            { id: 9, color: 'from-sky-500 to-indigo-600', icon: 'fa-hands-wash', label: 'Kebersihan', text: 'Kebersihan Sebagian daripada Iman. jadi jagalah kebersihan diri, lingkungan dan keluarga', chime: 'tingtong' },
+            { id: 10, color: 'from-rose-600 to-red-700', icon: 'fa-triangle-exclamation', label: 'Alarm Darurat', text: 'Perhatian! Ini adalah bel alarm darurat sekolah. Seluruh murid dan guru harap tetap tenang dan bersiap mengikuti arahan.', chime: 'siren' }
+        ];
+
+        let state = {
+            schoolName: DEFAULT_SCHOOL_NAME,
+            schoolLogo: DEFAULT_LOGO,
+            timezone: 'Asia/Makassar',
+            prefixSentence: 'Perhatian Kepada Murid SD Negeri Batu Ampar.',
+            useGeminiTts: true,
+            aiVoicePersona: 'Kore',
+            voiceGender: 'female',
+            speechRate: 0.95,
+            speechPitch: 1.0,
+            schedules: [],
+            sentences: [],
+            manualButtons: []
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            initSpeechVoices();
+            updateClock();
+            setInterval(updateClock, 1000);
+            renderAll();
+
+            // Unlock audio on document click
+            document.body.addEventListener('click', unlockAudioContext, { once: false });
+
+            // Handle system theme default
+            if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        function initSpeechVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const voiceSelect = document.getElementById('voiceSelect');
+            if (!voiceSelect) return;
+            
+            const voices = window.speechSynthesis.getVoices();
+            voiceSelect.innerHTML = '';
+
+            let selectedIndex = 0;
+            voices.forEach((voice, index) => {
+                const option = document.createElement('option');
+                option.value = voice.name;
+                option.textContent = `${voice.name} (${voice.lang})`;
+                if (voice.lang.includes('id') || voice.lang.includes('ID')) {
+                    option.textContent += ' ★ (Indonesia)';
+                    if (selectedIndex === 0) selectedIndex = index;
+                }
+                voiceSelect.appendChild(option);
+            });
+
+            if (voiceSelect.options.length > 0) {
+                voiceSelect.selectedIndex = selectedIndex;
+            }
+        }
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = initSpeechVoices;
+        }
+
+        function toggleEngineMode() {
+            const toggle = document.getElementById('useGeminiTtsToggle');
+            state.useGeminiTts = toggle.checked;
+            saveState();
+            showToast(state.useGeminiTts ? "Mode Suara AI Realistis Aktif" : "Mode Suara Lokal Perangkat Aktif", "info");
+        }
+
+        function updateAiVoicePersona(persona) {
+            state.aiVoicePersona = persona;
+            if (persona === 'Kore' || persona === 'Aoede') {
+                state.voiceGender = 'female';
+            } else {
+                state.voiceGender = 'male';
+            }
+            saveState();
+            showToast(`Karakter Suara AI diubah ke ${persona}`, "success");
+        }
+
+        function unlockAudioContext() {
+            if (!audioUnlocked) {
+                const ctx = getAudioContext();
+                if (ctx.state === 'suspended') {
+                    ctx.resume();
+                }
+                if ('speechSynthesis' in window) {
+                    const dummyUtterance = new SpeechSynthesisUtterance('');
+                    window.speechSynthesis.speak(dummyUtterance);
+                }
+                audioUnlocked = true;
+                const banner = document.getElementById('audioUnlockBanner');
+                if (banner) banner.classList.add('hidden');
+                showToast("Sistem Suara & Bel Otomatis Siap!", "success");
+            }
+        }
+
+        function loadState() {
+            const saved = localStorage.getItem('sd_bell_state');
+            if (saved) {
+                try {
+                    state = Object.assign(state, JSON.parse(saved));
+                } catch(e) {
+                    console.error("Failed to load state", e);
+                }
+            } else {
+                state.schedules = defaultSchedules;
+                state.sentences = defaultSentences;
+                state.manualButtons = defaultManualButtons;
+                saveState();
+            }
+
+            // Upgrade old placeholder logo automatically to the official SDN Batu Ampar logo
+            if (!state.schoolLogo || state.schoolLogo.includes('placehold.co')) {
+                state.schoolLogo = DEFAULT_LOGO;
+                saveState();
+            }
+
+            if (!state.manualButtons || state.manualButtons.length === 0) {
+                state.manualButtons = defaultManualButtons;
+                saveState();
+            }
+
+            // Sync UI Elements
+            document.getElementById('headerSchoolName').innerText = state.schoolName;
+            document.getElementById('inputSchoolName').value = state.schoolName;
+            document.getElementById('headerLogoImg').src = state.schoolLogo;
+            document.getElementById('previewLogo').src = state.schoolLogo;
+            document.getElementById('selectTimezone').value = state.timezone;
+            document.getElementById('sentencePrefix').value = state.prefixSentence;
+
+            const aiToggle = document.getElementById('useGeminiTtsToggle');
+            if (aiToggle) aiToggle.checked = state.useGeminiTts !== false;
+            
+            const personaRadio = document.querySelector(`input[name="aiVoiceName"][value="${state.aiVoicePersona || 'Kore'}"]`);
+            if (personaRadio) personaRadio.checked = true;
+        }
+
+        function saveState() {
+            const prefixInput = document.getElementById('sentencePrefix');
+            if (prefixInput) state.prefixSentence = prefixInput.value;
+            localStorage.setItem('sd_bell_state', JSON.stringify(state));
+        }
+
+        function getAudioContext() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+            return audioContext;
+        }
+
+        function previewSelectedChimeOnly() {
+            const type = document.getElementById('quickChimeSelect').value;
+            playChimeSound(type);
+            showToast(`Memutar variasi nada: ${type.toUpperCase()}`, "bell");
+        }
+
+        // Rich Harmonic Chime & Bell Synthesizer (Based on Desk Bell, 4-Note Airport Chime, Electric School Bell & Variations)
+        function playChimeSound(type) {
+            const ctx = getAudioContext();
+            const now = ctx.currentTime;
+
+            if (type === 'tingtong') {
+                // 1. Desk Service Bell (Lonceng Meja Resepsionis "Ting!" Jernih & Bergema)
+                playDeskBellStrike(ctx, 1318.51, now, 1.15, 0.65); // E6 bright metallic ring
+                return 650;
+            } 
+            else if (type === 'dingdong') {
+                // 2. Classic 4-Note Airport / Public Announcement Chime (G4 - C5 - E5 - G5)
+                playBellNote(ctx, 392.00, now, 0.55, 0.50);         // G4
+                playBellNote(ctx, 523.25, now + 0.18, 0.55, 0.50);  // C5
+                playBellNote(ctx, 659.25, now + 0.36, 0.55, 0.50);  // E5
+                playBellNote(ctx, 783.99, now + 0.54, 0.95, 0.60);  // G5
+                return 900;
+            }
+            else if (type === 'kring') {
+                // 3. Electric School Bell (Lonceng Listrik Sekolah Klasik - Dering Cepat & Nyaring)
+                for (let i = 0; i < 20; i++) {
+                    const t = now + (i * 0.045);
+                    playElectricBellHammer(ctx, 1480 + (i % 2 === 0 ? 75 : -45), t, 0.06);
+                }
+                return 880;
+            }
+            else if (type === 'airport3') {
+                // 4. 3-Note Public Information Chime (C5 - E5 - G5)
+                playBellNote(ctx, 523.25, now, 0.55, 0.50);         // C5
+                playBellNote(ctx, 659.25, now + 0.22, 0.55, 0.50);  // E5
+                playBellNote(ctx, 783.99, now + 0.44, 0.90, 0.58);  // G5
+                return 820;
+            }
+            else if (type === 'hotelbell') {
+                // 5. Double Receptionist Desk Bell ("Ting! Ting!" - Cepat & Ramah)
+                playDeskBellStrike(ctx, 1318.51, now, 0.70, 0.60);
+                playDeskBellStrike(ctx, 1318.51, now + 0.26, 0.95, 0.65);
+                return 750;
+            }
+            else if (type === 'westminster') {
+                // 6. Classic School Clock Tower Chime (E4 - C4 - D4 - G3)
+                playBellNote(ctx, 329.63, now, 0.6, 0.55);          // E4
+                playBellNote(ctx, 261.63, now + 0.30, 0.6, 0.55);   // C4
+                playBellNote(ctx, 293.66, now + 0.60, 0.6, 0.55);   // D4
+                playBellNote(ctx, 196.00, now + 0.90, 0.95, 0.65);  // G3
+                return 1250;
+            }
+            else if (type === 'xylophone') {
+                // 7. Cheerful Elementary School Xylophone Arpeggio
+                const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+                const times = [0, 0.11, 0.22, 0.33, 0.46, 0.58];
+                notes.forEach((freq, idx) => {
+                    playXyloNote(ctx, freq, now + times[idx], 0.32);
+                });
+                return 720;
+            }
+            else if (type === 'trumpet') {
+                // 8. Ceremonial Brass Trumpet Fanfare (C5 - C5 - E5 - G5 - C6)
+                const fanfare = [
+                    { freq: 523.25, start: 0.00, dur: 0.18 },
+                    { freq: 523.25, start: 0.20, dur: 0.18 },
+                    { freq: 659.25, start: 0.40, dur: 0.20 },
+                    { freq: 783.99, start: 0.62, dur: 0.22 },
+                    { freq: 1046.50, start: 0.86, dur: 0.70 }
+                ];
+                fanfare.forEach(n => {
+                    playTrumpetNote(ctx, n.freq, now + n.start, n.dur);
+                });
+                return 1200;
+            }
+            else if (type === 'orchestra') {
+                // 9. Grand Symphonic Orchestra Chord Progression
+                [261.63, 329.63, 392.00, 523.25].forEach(f => playOrchestraStringNote(ctx, f, now, 0.60, 0.14));
+                [261.63, 349.23, 440.00, 698.46].forEach(f => playOrchestraStringNote(ctx, f, now + 0.50, 0.60, 0.15));
+                [130.81, 261.63, 329.63, 392.00, 523.25, 659.25, 1046.50].forEach(f => {
+                    playOrchestraStringNote(ctx, f, now + 1.00, 1.10, 0.14);
+                });
+                playTrumpetNote(ctx, 1046.50, now + 1.02, 0.90, 0.28);
+                return 1550;
+            }
+            else if (type === 'siren') {
+                // 10. Emergency Hi-Lo Alarm Siren
+                for (let i = 0; i < 2; i++) {
+                    const base = now + (i * 0.44);
+                    playSirenSweep(ctx, 780, 980, base, 0.22);
+                    playSirenSweep(ctx, 980, 780, base + 0.22, 0.22);
+                }
+                return 900;
+            }
+            else if (type === 'music_part1') {
+                // 11. Intro Musik 5 Detik - Part 1: Crystalline Chime & Warm Synth Pad (120 BPM)
+                playOrchestraStringNote(ctx, 261.63, now, 4.8, 0.14); // C4 Pad
+                playOrchestraStringNote(ctx, 329.63, now, 4.8, 0.12); // E4 Pad
+                playOrchestraStringNote(ctx, 392.00, now, 4.8, 0.12); // G4 Pad
+                const chimeSeq = [
+                    { f: 523.25, t: 0.0 }, { f: 659.25, t: 0.5 }, { f: 783.99, t: 1.0 }, { f: 1046.50, t: 1.5 },
+                    { f: 987.77, t: 2.25 }, { f: 783.99, t: 2.75 }, { f: 659.25, t: 3.25 }, { f: 1046.50, t: 3.75 }
+                ];
+                chimeSeq.forEach(n => playBellNote(ctx, n.f, now + n.t, 1.1, 0.42));
+                return 5000;
+            }
+            else if (type === 'music_part2') {
+                // 12. Intro Musik 5 Detik - Part 2: Xylophone Synth-Pop Ceria (120 BPM)
+                const melody = [
+                    { f: 523.25, t: 0.0 }, { f: 659.25, t: 0.25 }, { f: 783.99, t: 0.5 }, { f: 1046.50, t: 0.75 },
+                    { f: 880.00, t: 1.25 }, { f: 783.99, t: 1.5 }, { f: 659.25, t: 1.75 },
+                    { f: 587.33, t: 2.25 }, { f: 698.46, t: 2.5 }, { f: 880.00, t: 2.75 }, { f: 987.77, t: 3.0 },
+                    { f: 1046.50, t: 3.5 }, { f: 783.99, t: 3.75 }, { f: 1046.50, t: 4.0 }
+                ];
+                melody.forEach(n => playXyloNote(ctx, n.f, now + n.t, 0.35));
+                [0, 1.0, 2.0, 3.0, 4.0].forEach(beat => {
+                    playTone(ctx, 130.81, now + beat, 0.35, 'triangle'); // Sub bass pulse
+                });
+                return 5000;
+            }
+            else if (type === 'music_part3') {
+                // 13. Intro Musik 5 Detik - Part 3: Majestic Brass & Synth Anthem (120 BPM)
+                playOrchestraStringNote(ctx, 130.81, now, 2.4, 0.16);
+                playOrchestraStringNote(ctx, 261.63, now, 2.4, 0.15);
+                playOrchestraStringNote(ctx, 329.63, now, 2.4, 0.14);
+                playOrchestraStringNote(ctx, 174.61, now + 2.4, 2.5, 0.16);
+                playOrchestraStringNote(ctx, 261.63, now + 2.4, 2.5, 0.15);
+                playOrchestraStringNote(ctx, 392.00, now + 2.4, 2.5, 0.15);
+
+                const brass = [
+                    { f: 523.25, t: 0.0, d: 0.45 }, { f: 659.25, t: 0.5, d: 0.45 }, { f: 783.99, t: 1.0, d: 0.9 },
+                    { f: 698.46, t: 2.0, d: 0.45 }, { f: 783.99, t: 2.5, d: 0.45 }, { f: 880.00, t: 3.0, d: 0.6 },
+                    { f: 1046.50, t: 3.75, d: 1.15 }
+                ];
+                brass.forEach(b => playTrumpetNote(ctx, b.f, now + b.t, b.d, 0.34));
+                return 5000;
+            }
+            else if (type === 'music_part4') {
+                // 14. Intro Musik 5 Detik - Part 4: Morning Digital Protocol (Arpeggio & Bells)
+                const arp = [523.25, 659.25, 783.99, 987.77, 1046.50, 987.77, 783.99, 659.25];
+                for (let i = 0; i < 18; i++) {
+                    const freq = arp[i % arp.length];
+                    playBellNote(ctx, freq, now + (i * 0.25), 0.45, 0.28);
+                }
+                playOrchestraStringNote(ctx, 261.63, now, 4.8, 0.12);
+                playOrchestraStringNote(ctx, 392.00, now + 2.0, 2.8, 0.12);
+                return 5000;
+            }
+            else if (type === 'music_part5') {
+                // 15. Intro Musik 5 Detik - Part 5: Serene Ambient Outro (Lonceng Pulang Damai)
+                playOrchestraStringNote(ctx, 261.63, now, 4.9, 0.14);
+                playOrchestraStringNote(ctx, 329.63, now, 4.9, 0.12);
+                playOrchestraStringNote(ctx, 392.00, now, 4.9, 0.12);
+                playDeskBellStrike(ctx, 1046.50, now + 0.1, 1.8, 0.45);
+                playDeskBellStrike(ctx, 783.99, now + 1.3, 1.8, 0.42);
+                playDeskBellStrike(ctx, 659.25, now + 2.5, 2.2, 0.45);
+                playBellNote(ctx, 523.25, now + 3.6, 1.3, 0.48);
+                return 5000;
+            }
+            return 750;
+        }
+
+        // Realistic Metallic Desk Bell Strike (Harmonic Inharmonic Overtones for Brass Dome Resonance)
+        function playDeskBellStrike(ctx, baseFreq, startTime, duration, volume = 0.6) {
+            const partials = [
+                { ratio: 1.0, amp: 1.0, decay: duration },
+                { ratio: 2.0, amp: 0.45, decay: duration * 0.75 },
+                { ratio: 2.76, amp: 0.30, decay: duration * 0.45 },
+                { ratio: 4.18, amp: 0.18, decay: duration * 0.25 }
+            ];
+
+            partials.forEach(p => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(baseFreq * p.ratio, startTime);
+
+                gain.gain.setValueAtTime(0.001, startTime);
+                gain.gain.linearRampToValueAtTime(volume * p.amp, startTime + 0.005);
+                gain.gain.exponentialRampToValueAtTime(0.0005, startTime + p.decay);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(startTime);
+                osc.stop(startTime + p.decay + 0.05);
+            });
+        }
+
+        // Realistic Electric School Bell Hammer Strike (Brass Dome + Clapper Vibration)
+        function playElectricBellHammer(ctx, freq, startTime, duration) {
+            const osc1 = ctx.createOscillator();
+            const osc2 = ctx.createOscillator();
+            const osc3 = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            osc1.type = 'triangle';
+            osc1.frequency.setValueAtTime(freq, startTime);
+            osc2.type = 'sine';
+            osc2.frequency.setValueAtTime(freq * 1.52, startTime);
+            osc3.type = 'sine';
+            osc3.frequency.setValueAtTime(freq * 2.34, startTime);
+
+            gain.gain.setValueAtTime(0.001, startTime);
+            gain.gain.linearRampToValueAtTime(0.32, startTime + 0.004);
+            gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+            osc1.connect(gain);
+            osc2.connect(gain);
+            osc3.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc1.start(startTime);
+            osc2.start(startTime);
+            osc3.start(startTime);
+            osc1.stop(startTime + duration);
+            osc2.stop(startTime + duration);
+            osc3.stop(startTime + duration);
+        }
+
+        // Crystal Resonant Bell Note with Harmonic Overtones
+        function playBellNote(ctx, freq, startTime, duration, volume = 0.5) {
+            const partials = [
+                { ratio: 1.0, amp: 1.0, decay: duration },
+                { ratio: 2.0, amp: 0.38, decay: duration * 0.65 },
+                { ratio: 3.0, amp: 0.16, decay: duration * 0.4 }
+            ];
+
+            partials.forEach(p => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq * p.ratio, startTime);
+
+                gain.gain.setValueAtTime(0.001, startTime);
+                gain.gain.linearRampToValueAtTime(volume * p.amp, startTime + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.0008, startTime + p.decay);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(startTime);
+                osc.stop(startTime + p.decay + 0.05);
+            });
+        }
+
+        // Bright Wooden/Metal Xylophone Percussive Note
+        function playXyloNote(ctx, freq, startTime, duration) {
+            const osc = ctx.createOscillator();
+            const overtone = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, startTime);
+
+            overtone.type = 'sine';
+            overtone.frequency.setValueAtTime(freq * 3, startTime);
+
+            gain.gain.setValueAtTime(0.001, startTime);
+            gain.gain.linearRampToValueAtTime(0.55, startTime + 0.008);
+            gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+            osc.connect(gain);
+            overtone.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(startTime);
+            overtone.start(startTime);
+            osc.stop(startTime + duration);
+            overtone.stop(startTime + duration);
+        }
+
+        // Ceremonial Brass Trumpet Synthesis (Filtered Sawtooth + Brass Attack Swell)
+        function playTrumpetNote(ctx, freq, startTime, duration, volume = 0.42) {
+            const osc1 = ctx.createOscillator();
+            const osc2 = ctx.createOscillator();
+            const filter = ctx.createBiquadFilter();
+            const gain = ctx.createGain();
+            const vibrato = ctx.createOscillator();
+            const vibratoGain = ctx.createGain();
+
+            osc1.type = 'sawtooth';
+            osc1.frequency.setValueAtTime(freq, startTime);
+
+            osc2.type = 'sawtooth';
+            osc2.frequency.setValueAtTime(freq * 1.003, startTime);
+
+            vibrato.type = 'sine';
+            vibrato.frequency.setValueAtTime(5.5, startTime);
+            vibratoGain.gain.setValueAtTime(3.5, startTime);
+            vibrato.connect(vibratoGain);
+            vibratoGain.connect(osc1.frequency);
+
+            filter.type = 'lowpass';
+            filter.Q.setValueAtTime(2.5, startTime);
+            filter.frequency.setValueAtTime(freq * 1.5, startTime);
+            filter.frequency.exponentialRampToValueAtTime(freq * 5.5, startTime + 0.08);
+            filter.frequency.exponentialRampToValueAtTime(freq * 3.5, startTime + duration);
+
+            gain.gain.setValueAtTime(0.001, startTime);
+            gain.gain.linearRampToValueAtTime(volume, startTime + 0.045);
+            gain.gain.setValueAtTime(volume * 0.9, startTime + duration - 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+            osc1.connect(filter);
+            osc2.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc1.start(startTime);
+            osc2.start(startTime);
+            vibrato.start(startTime);
+
+            osc1.stop(startTime + duration + 0.02);
+            osc2.stop(startTime + duration + 0.02);
+            vibrato.stop(startTime + duration + 0.02);
+        }
+
+        // Symphonic Orchestra String Section Synthesis
+        function playOrchestraStringNote(ctx, freq, startTime, duration, volume = 0.15) {
+            const detunes = [-6, 0, 6];
+            const filter = ctx.createBiquadFilter();
+            const gain = ctx.createGain();
+
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(2200, startTime);
+
+            gain.gain.setValueAtTime(0.001, startTime);
+            gain.gain.linearRampToValueAtTime(volume, startTime + Math.min(0.28, duration * 0.3));
+            gain.gain.setValueAtTime(volume * 0.85, startTime + duration * 0.7);
+            gain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
+
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+
+            detunes.forEach(cents => {
+                const osc = ctx.createOscillator();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(freq, startTime);
+                osc.detune.setValueAtTime(cents, startTime);
+                osc.connect(filter);
+                osc.start(startTime);
+                osc.stop(startTime + duration + 0.05);
+            });
+        }
+
+        // Emergency Siren Frequency Sweep
+        function playSirenSweep(ctx, startFreq, endFreq, startTime, duration) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(startFreq, startTime);
+            osc.frequency.linearRampToValueAtTime(endFreq, startTime + duration);
+
+            gain.gain.setValueAtTime(0.32, startTime);
+            gain.gain.setValueAtTime(0.32, startTime + duration - 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(startTime);
+            osc.stop(startTime + duration);
+        }
+
+        // General Sub-Bass / Synth Tone Helper
+        function playTone(ctx, freq, startTime, duration, waveType = 'sine', volume = 0.45) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            osc.type = waveType;
+            osc.frequency.setValueAtTime(freq, startTime);
+
+            gain.gain.setValueAtTime(0.001, startTime);
+            gain.gain.linearRampToValueAtTime(volume, startTime + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(startTime);
+            osc.stop(startTime + duration + 0.02);
+        }
+
+        async function triggerBellSequence(chimeType, speechBody, labelInfo = "Bel Sekolah") {
+            stopAudioImmediate();
+            const chimeDurationMs = playChimeSound(chimeType) || 750;
+            const startTime = Date.now();
+            // Durasi bel + tepat 1 detik (1000ms) jeda sebelum suara manusia masuk
+            const targetDelayMs = chimeDurationMs + 1000;
+
+            // Display active banner
+            const banner = document.getElementById('activeRingingBanner');
+            const label = document.getElementById('activeBellLabel');
+            const badge = document.getElementById('speechEngineStatusBadge');
+            if (banner && label) {
+                label.innerText = labelInfo;
+                banner.classList.remove('hidden');
+            }
+
+            const prefix = document.getElementById('sentencePrefix')?.value || state.prefixSentence;
+            const fullText = `${prefix} ${speechBody}`;
+
+            // Pre-fetch AI audio concurrently while the bell/music intro plays
+            let prefetchedAudioUrl = null;
+            if (state.useGeminiTts !== false) {
+                if (badge) {
+                    badge.innerHTML = `<i class="fa-solid fa-music"></i> MUSIK / BEL PEMBUKA BERBUNYI...`;
+                }
+                try {
+                    prefetchedAudioUrl = await fetchGeminiAiSpeech(fullText, state.aiVoicePersona);
+                } catch (err) {
+                    console.warn("AI Voice prefetch failed, will fallback to local TTS", err);
+                }
+            }
+
+            // Ensure exact chime duration + 1-second (1000ms) gap
+            const elapsed = Date.now() - startTime;
+            const remainingWait = Math.max(0, targetDelayMs - elapsed);
+
+            setTimeout(() => {
+                if (prefetchedAudioUrl) {
+                    playPreparedAudioUrl(prefetchedAudioUrl, () => {
+                        if (banner) banner.classList.add('hidden');
+                    });
+                } else {
+                    speakText(fullText, () => {
+                        if (banner) banner.classList.add('hidden');
+                    });
+                }
+            }, remainingWait);
+        }
+
+        function playPreparedAudioUrl(audioWavUrl, onEndCallback = null) {
+            const badge = document.getElementById('speechEngineStatusBadge');
+            if (badge) {
+                badge.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> SUARA MANUSIA REALISTIS BERBUNYI (${state.aiVoicePersona})`;
+            }
+            activeAudioElement = new Audio(audioWavUrl);
+            activeAudioElement.onended = () => {
+                if (onEndCallback) onEndCallback();
+            };
+            activeAudioElement.onerror = () => {
+                if (onEndCallback) onEndCallback();
+            };
+            activeAudioElement.play().catch(() => {
+                if (onEndCallback) onEndCallback();
+            });
+        }
+
+        // Gemini AI TTS - Fetch Realistic Adult Human Audio (PCM16 to WAV)
+        async function fetchGeminiAiSpeech(promptText, voicePersona) {
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+            
+            const systemPrompt = "Ucapkan kalimat berikut dalam Bahasa Indonesia yang sangat jelas, fasih, dan alami seperti pengumuman resmi di sekolah oleh suara manusia dewasa.";
+            
+            const payload = {
+                contents: [{
+                    parts: [{ text: `${systemPrompt}\n\n"${promptText}"` }]
+                }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        voiceConfig: {
+                            prebuiltVoiceConfig: {
+                                voiceName: voicePersona || state.aiVoicePersona || 'Kore'
+                            }
+                        }
+                    }
+                }
+            };
+
+            const delays = [1000, 2000, 4000, 8000, 16000];
+            for (let attempt = 0; attempt <= 5; attempt++) {
+                try {
+                    const response = await fetch(endpoint, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP Error ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    const inlineData = data.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+                    if (inlineData && inlineData.data) {
+                        return convertPcmToWavUrl(inlineData.data, inlineData.mimeType);
+                    } else {
+                        throw new Error("Missing audio payload");
+                    }
+                } catch (err) {
+                    if (attempt === 5) throw err;
+                    await new Promise(res => setTimeout(res, delays[attempt]));
+                }
+            }
+        }
+
+        function convertPcmToWavUrl(base64Pcm, mimeType) {
+            let sampleRate = 24000;
+            if (mimeType) {
+                const match = mimeType.match(/rate=(\d+)/);
+                if (match && match[1]) {
+                    sampleRate = parseInt(match[1], 10);
+                }
+            }
+
+            const raw = atob(base64Pcm);
+            const rawLength = raw.length;
+            const array = new Uint8Array(new ArrayBuffer(rawLength));
+            for (let i = 0; i < rawLength; i++) {
+                array[i] = raw.charCodeAt(i);
+            }
+
+            const wavHeader = new ArrayBuffer(44);
+            const view = new DataView(wavHeader);
+
+            view.setUint32(0, 0x52494646, false); // "RIFF"
+            view.setUint32(4, 36 + rawLength, true); // length
+            view.setUint32(8, 0x57415645, false); // "WAVE"
+            view.setUint32(12, 0x666d7420, false); // "fmt "
+            view.setUint32(16, 16, true); // fmt chunk len
+            view.setUint16(20, 1, true); // PCM format
+            view.setUint16(22, 1, true); // Mono
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            view.setUint32(36, 0x64617461, false); // "data"
+            view.setUint32(40, rawLength, true);
+
+            const blob = new Blob([wavHeader, array], { type: 'audio/wav' });
+            return URL.createObjectURL(blob);
+        }
+
+        async function speakText(text, onEndCallback = null) {
+            stopAudioImmediate();
+
+            const badge = document.getElementById('speechEngineStatusBadge');
+
+            // Attempt AI Realistic Human Voice Engine First
+            if (state.useGeminiTts !== false) {
+                if (badge) {
+                    badge.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> MEMPROSES SUARA MANUSIA REALISTIS AI...`;
+                }
+
+                try {
+                    const audioWavUrl = await fetchGeminiAiSpeech(text, state.aiVoicePersona);
+                    if (badge) {
+                        badge.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> SUARA MANUSIA REALISTIS BERBUNYI (${state.aiVoicePersona})`;
+                    }
+
+                    activeAudioElement = new Audio(audioWavUrl);
+                    activeAudioElement.onended = () => {
+                        if (onEndCallback) onEndCallback();
+                    };
+                    activeAudioElement.onerror = () => {
+                        speakWebSpeechFallback(text, onEndCallback);
+                    };
+                    await activeAudioElement.play();
+                    return;
+                } catch (err) {
+                    console.warn("AI Voice fallback to local TTS", err);
+                }
+            }
+
+            // Fallback: Browser Web Speech API
+            speakWebSpeechFallback(text, onEndCallback);
+        }
+
+        function speakWebSpeechFallback(text, onEndCallback = null) {
+            const badge = document.getElementById('speechEngineStatusBadge');
+            if (badge) {
+                badge.innerHTML = `<i class="fa-solid fa-volume-high"></i> SUARA LOKAL PERANGKAT`;
+            }
+
+            if (!('speechSynthesis' in window)) {
+                if (onEndCallback) onEndCallback();
+                return;
+            }
+
+            window.speechSynthesis.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = state.speechRate || 0.95;
+            utterance.pitch = state.speechPitch || 1.0;
+
+            const voiceSelect = document.getElementById('voiceSelect');
+            if (voiceSelect && voiceSelect.value) {
+                const voices = window.speechSynthesis.getVoices();
+                const selected = voices.find(v => v.name === voiceSelect.value);
+                if (selected) utterance.voice = selected;
+            }
+
+            utterance.onend = () => {
+                if (onEndCallback) onEndCallback();
+            };
+            utterance.onerror = () => {
+                if (onEndCallback) onEndCallback();
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function stopAudioImmediate() {
+            if (activeAudioElement) {
+                activeAudioElement.pause();
+                activeAudioElement = null;
+            }
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            const banner = document.getElementById('activeRingingBanner');
+            if (banner) banner.classList.add('hidden');
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            const timeHM = `${hours}:${minutes}`;
+            const timeHMS = `${hours}:${minutes}:${seconds}`;
+
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+            const dayName = days[now.getDay()];
+            const dateStr = `${dayName}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+
+            const realtimeClock = document.getElementById('realtimeClock');
+            const realtimeDate = document.getElementById('realtimeDate');
+            const currentDayName = document.getElementById('currentDayName');
+
+            if (realtimeClock) realtimeClock.innerText = timeHMS;
+            if (realtimeDate) realtimeDate.innerText = dateStr;
+            if (currentDayName) currentDayName.innerText = dayName;
+
+            updateNextBellCountdown(now, dayName);
+
+            // Check auto bell trigger on exact 00 second
+            if (autoBellEnabled && timeHM !== lastTriggeredMinute && now.getSeconds() === 0) {
+                const matched = state.schedules.find(s => s.active && s.time === timeHM && s.days.includes(dayName));
+                if (matched) {
+                    lastTriggeredMinute = timeHM;
+                    triggerBellSequence(matched.chime, matched.speechText, `${matched.time} - ${matched.label}`);
+                    showToast(`Bel Otomatis Berbunyi: ${matched.label}`, "bell");
+                }
+            }
+        }
+
+        function updateNextBellCountdown(now, currentDay) {
+            const nextTitle = document.getElementById('nextBellTitle');
+            const nextTime = document.getElementById('nextBellTime');
+            const countdown = document.getElementById('nextBellCountdown');
+
+            if (!nextTitle || !nextTime || !countdown) return;
+
+            const todaySchedules = state.schedules
+                .filter(s => s.active && s.days.includes(currentDay))
+                .sort((a, b) => a.time.localeCompare(b.time));
+
+            const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+            const next = todaySchedules.find(s => {
+                const [h, m] = s.time.split(':').map(Number);
+                return (h * 60 + m) > nowMinutes;
+            });
+
+            if (next) {
+                const [h, m] = next.time.split(':').map(Number);
+                const target = new Date(now);
+                target.setHours(h, m, 0, 0);
+
+                const diffSec = Math.floor((target - now) / 1000);
+                const hrs = String(Math.floor(diffSec / 3600)).padStart(2, '0');
+                const mins = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
+                const secs = String(diffSec % 60).padStart(2, '0');
+
+                nextTitle.innerText = next.label;
+                nextTime.innerText = `Pukul: ${next.time} WITA`;
+                countdown.innerText = `${hrs}:${mins}:${secs}`;
+            } else {
+                nextTitle.innerText = "Tidak Ada Bel Lagi Hari Ini";
+                nextTime.innerText = "Semua jadwal telah selesai";
+                countdown.innerText = "--:--:--";
+            }
+        }
+
+        function toggleAutoBellSystem() {
+            const toggle = document.getElementById('autoBellToggle');
+            autoBellEnabled = toggle.checked;
+            showToast(autoBellEnabled ? "Sistem Bel Otomatis DTAKTIFKAN" : "Sistem Bel Otomatis DINONAKTIFKAN", autoBellEnabled ? "success" : "info");
+        }
+
+        function simulateAutoBellIn5Sec() {
+            showToast("Simulasi Bel Otomatis dimulai dalam 5 detik...", "info");
+            setTimeout(() => {
+                const quickChime = document.getElementById('quickChimeSelect').value;
+                triggerBellSequence(quickChime, "Ini adalah simulasi pengujian suara bel dan pengumuman otomatis.", "Simulasi Bel Otomatis");
+            }, 5000);
+        }
+
+        function testManualBell() {
+            const quickChime = document.getElementById('quickChimeSelect').value;
+            triggerBellSequence(quickChime, "Uji coba bunyi bel dan suara pengumuman berjalan dengan sukses.", "Tes Bunyi Manual");
+        }
+
+        function playCustomTextImmediate() {
+            const quickChime = document.getElementById('quickChimeSelect').value;
+            triggerBellSequence(quickChime, "Saatnya masuk kelas dan memulai pelajaran.", "Pengumuman Utama");
+        }
+
+        function testSpeechSample() {
+            const prefix = document.getElementById('sentencePrefix')?.value || state.prefixSentence;
+            speakText(`${prefix} Ini adalah contoh pengujian karakter suara manusia dewasa yang sangat alami.`);
+        }
+
+        function renderAll() {
+            renderManualButtons();
+            renderTodayScheduleTable();
+            renderAllScheduleTable();
+            renderCustomSentencesList();
+        }
+
+        function renderManualButtons() {
+            const grid = document.getElementById('manualButtonsGrid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            state.manualButtons.forEach((btn) => {
+                const card = document.createElement('div');
+                card.className = `relative group bg-gradient-to-br ${btn.color} text-white p-3.5 sm:p-4 rounded-2xl shadow-md hover:shadow-xl transition-all transform hover:-translate-y-1 flex flex-col justify-between aspect-square cursor-pointer overflow-hidden border border-white/20 select-none`;
+                card.onclick = (e) => {
+                    if (e.target.closest('.edit-btn')) return;
+                    triggerManualButton(btn.id);
+                };
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-start z-10">
+                        <span class="w-8 h-8 rounded-xl bg-black/25 backdrop-blur flex items-center justify-center font-black text-sm border border-white/20 shadow-inner">
+                            ${btn.id}
+                        </span>
+                        <button onclick="openEditManualButtonModal(${btn.id})" class="edit-btn w-7 h-7 rounded-lg bg-white/20 hover:bg-white/40 text-white flex items-center justify-center opacity-80 group-hover:opacity-100 transition shadow" title="Edit Isi Tombol ${btn.id}">
+                            <i class="fa-solid fa-pen text-xs"></i>
+                        </button>
+                    </div>
+
+                    <div class="my-auto text-center z-10 space-y-1">
+                        <div class="text-2xl sm:text-3xl filter drop-shadow">
+                            <i class="fa-solid ${btn.icon}"></i>
+                        </div>
+                        <h4 class="font-extrabold text-xs sm:text-sm tracking-wide line-clamp-1">${btn.label}</h4>
+                    </div>
+
+                    <div class="text-[10px] text-white/80 truncate text-center z-10 bg-black/20 px-2 py-0.5 rounded-md font-mono">
+                        ${btn.chime}
+                    </div>
+
+                    <div class="absolute -right-4 -bottom-4 text-6xl text-white/10 font-black pointer-events-none select-none">
+                        ${btn.id}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function triggerManualButton(id) {
+            const btn = state.manualButtons.find(b => b.id === id);
+            if (!btn) return;
+            triggerBellSequence(btn.chime, btn.text, `Tombol ${btn.id}: ${btn.label}`);
+        }
+
+        function renderTodayScheduleTable() {
+            const tbody = document.getElementById('todayScheduleTableBody');
+            if (!tbody) return;
+
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const todayName = days[new Date().getDay()];
+
+            const todaySchedules = state.schedules.filter(s => s.days.includes(todayName));
+            tbody.innerHTML = '';
+
+            if (todaySchedules.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">Tidak ada jadwal bel untuk hari ${todayName}.</td></tr>`;
+                return;
+            }
+
+            todaySchedules.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-700/30 transition';
+                tr.innerHTML = `
+                    <td class="px-4 py-3 font-mono font-bold text-indigo-600 dark:text-indigo-400">${item.time}</td>
+                    <td class="px-4 py-3 font-semibold">${item.label}</td>
+                    <td class="px-4 py-3 text-xs uppercase font-medium text-slate-500">${item.chime}</td>
+                    <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 max-w-xs truncate">${item.speechText}</td>
+                    <td class="px-4 py-3 text-center">
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${item.active ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-400'}">
+                            ${item.active ? 'Aktif' : 'Non-Aktif'}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 text-right">
+                        <button onclick="triggerBellSequence('${item.chime}', '${item.speechText.replace(/'/g, "\\'")}', '${item.label}')" class="bg-indigo-600 hover:bg-indigo-500 text-white px-2.5 py-1 rounded-lg text-xs font-bold transition shadow">
+                            <i class="fa-solid fa-play"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderAllScheduleTable() {
+            const tbody = document.getElementById('allScheduleTableBody');
+            if (!tbody) return;
+
+            let filtered = state.schedules;
+            if (selectedDayFilter !== 'semua') {
+                filtered = state.schedules.filter(s => s.days.includes(selectedDayFilter));
+            }
+
+            tbody.innerHTML = '';
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Belum ada jadwal. Klik tombol Tambah Jadwal Baru.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-700/30 transition';
+                tr.innerHTML = `
+                    <td class="px-4 py-3 font-mono font-bold text-indigo-600 dark:text-indigo-400">${item.time}</td>
+                    <td class="px-4 py-3 font-semibold">${item.label}</td>
+                    <td class="px-4 py-3 text-xs text-slate-500">
+                        <div class="flex flex-wrap gap-1">
+                            ${item.days.map(d => `<span class="bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded text-[10px]">${d}</span>`).join('')}
+                        </div>
+                    </td>
+                    <td class="px-4 py-3 text-xs uppercase font-medium text-slate-500">${item.chime}</td>
+                    <td class="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 max-w-xs truncate">${item.speechText}</td>
+                    <td class="px-4 py-3 text-center">
+                        <input type="checkbox" ${item.active ? 'checked' : ''} onchange="toggleScheduleActive('${item.id}')" class="accent-indigo-600 cursor-pointer w-4 h-4">
+                    </td>
+                    <td class="px-4 py-3 text-right space-x-1">
+                        <button onclick="openScheduleModal('${item.id}')" class="text-blue-600 hover:text-blue-800 p-1 font-bold text-xs"><i class="fa-solid fa-pen"></i></button>
+                        <button onclick="deleteSchedule('${item.id}')" class="text-rose-600 hover:text-rose-800 p-1 font-bold text-xs"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterScheduleByDay(day) {
+            selectedDayFilter = day;
+            document.querySelectorAll('.filter-day-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white', 'font-bold');
+                btn.classList.add('bg-slate-100', 'dark:bg-slate-700', 'text-slate-600', 'dark:text-slate-300');
+            });
+            const activeBtn = document.getElementById(`filter-${day}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-slate-100', 'dark:bg-slate-700', 'text-slate-600', 'dark:text-slate-300');
+                activeBtn.classList.add('bg-indigo-600', 'text-white', 'font-bold');
+            }
+            renderAllScheduleTable();
+        }
+
+        function renderCustomSentencesList() {
+            const list = document.getElementById('customSentencesList');
+            if (!list) return;
+
+            list.innerHTML = '';
+            state.sentences.forEach(s => {
+                const card = document.createElement('div');
+                card.className = 'p-3.5 bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-700 rounded-xl space-y-2';
+                card.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <h4 class="font-bold text-sm text-slate-800 dark:text-slate-100">${s.title}</h4>
+                        <div class="flex items-center gap-1">
+                            <button onclick="speakText('${s.text.replace(/'/g, "\\'")}')" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-2.5 py-1 rounded-lg font-bold shadow"><i class="fa-solid fa-volume-high"></i> Tes</button>
+                            <button onclick="deleteCustomSentence('${s.id}')" class="text-rose-500 hover:text-rose-700 p-1 text-xs"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${s.text}</p>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function openScheduleModal(id = null) {
+            const modal = document.getElementById('scheduleModal');
+            const form = document.getElementById('scheduleForm');
+            form.reset();
+
+            if (id) {
+                const item = state.schedules.find(s => s.id === id);
+                if (item) {
+                    document.getElementById('editScheduleId').value = item.id;
+                    document.getElementById('formTime').value = item.time;
+                    document.getElementById('formLabel').value = item.label;
+                    document.getElementById('formChime').value = item.chime;
+                    document.getElementById('formSpeechText').value = item.speechText;
+
+                    document.querySelectorAll('.dayCheckbox').forEach(cb => {
+                        cb.checked = item.days.includes(cb.value);
+                    });
+                    document.getElementById('modalScheduleTitle').innerText = "Edit Jadwal Bel";
+                }
+            } else {
+                document.getElementById('editScheduleId').value = "";
+                document.getElementById('modalScheduleTitle').innerText = "Tambah Jadwal Bel Baru";
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function closeScheduleModal() {
+            document.getElementById('scheduleModal').classList.add('hidden');
+        }
+
+        function saveScheduleItem(e) {
+            e.preventDefault();
+            const id = document.getElementById('editScheduleId').value;
+            const time = document.getElementById('formTime').value;
+            const label = document.getElementById('formLabel').value;
+            const chime = document.getElementById('formChime').value;
+            const speechText = document.getElementById('formSpeechText').value;
+
+            const days = [];
+            document.querySelectorAll('.dayCheckbox:checked').forEach(cb => days.push(cb.value));
+
+            if (days.length === 0) {
+                showToast("Pilih minimal satu hari!", "error");
+                return;
+            }
+
+            if (id) {
+                const item = state.schedules.find(s => s.id === id);
+                if (item) {
+                    item.time = time;
+                    item.label = label;
+                    item.chime = chime;
+                    item.speechText = speechText;
+                    item.days = days;
+                }
+            } else {
+                state.schedules.push({
+                    id: Date.now().toString(),
+                    time,
+                    label,
+                    chime,
+                    speechText,
+                    days,
+                    active: true
+                });
+            }
+
+            saveState();
+            renderAll();
+            closeScheduleModal();
+            showToast("Jadwal bel berhasil disimpan!", "success");
+        }
+
+        function deleteSchedule(id) {
+            state.schedules = state.schedules.filter(s => s.id !== id);
+            saveState();
+            renderAll();
+            showToast("Jadwal bel dihapus.", "info");
+        }
+
+        function toggleScheduleActive(id) {
+            const item = state.schedules.find(s => s.id === id);
+            if (item) {
+                item.active = !item.active;
+                saveState();
+                renderAll();
+            }
+        }
+
+        function openCustomSentenceModal() {
+            document.getElementById('customSentenceModal').classList.remove('hidden');
+        }
+
+        function closeCustomSentenceModal() {
+            document.getElementById('customSentenceModal').classList.add('hidden');
+        }
+
+        function saveNewCustomSentence() {
+            const title = document.getElementById('sentenceTitle').value;
+            const body = document.getElementById('sentenceBody').value;
+
+            if (!title || !body) {
+                showToast("Isi judul dan kalimat pesan!", "error");
+                return;
+            }
+
+            state.sentences.push({
+                id: 's' + Date.now(),
+                title,
+                text: body
+            });
+
+            saveState();
+            renderCustomSentencesList();
+            closeCustomSentenceModal();
+            showToast("Kalimat kustom disimpan!", "success");
+        }
+
+        function deleteCustomSentence(id) {
+            state.sentences = state.sentences.filter(s => s.id !== id);
+            saveState();
+            renderCustomSentencesList();
+            showToast("Kalimat kustom dihapus.", "info");
+        }
+
+        function openEditManualButtonModal(id) {
+            const btn = state.manualButtons.find(b => b.id === id);
+            if (!btn) return;
+
+            document.getElementById('editManualId').value = btn.id;
+            document.getElementById('editManualModalTitle').innerText = `Edit Tombol Bel Manual ${btn.id}`;
+            document.getElementById('manualLabelInput').value = btn.label;
+            document.getElementById('manualChimeSelect').value = btn.chime;
+            document.getElementById('manualTextInput').value = btn.text;
+
+            document.getElementById('editManualButtonModal').classList.remove('hidden');
+        }
+
+        function closeEditManualButtonModal() {
+            document.getElementById('editManualButtonModal').classList.add('hidden');
+        }
+
+        function saveManualButtonEdit(e) {
+            e.preventDefault();
+            const id = parseInt(document.getElementById('editManualId').value);
+            const label = document.getElementById('manualLabelInput').value;
+            const chime = document.getElementById('manualChimeSelect').value;
+            const text = document.getElementById('manualTextInput').value;
+
+            const btn = state.manualButtons.find(b => b.id === id);
+            if (btn) {
+                btn.label = label;
+                btn.chime = chime;
+                btn.text = text;
+                saveState();
+                renderManualButtons();
+                closeEditManualButtonModal();
+                showToast(`Tombol ${id} berhasil diperbarui!`, "success");
+            }
+        }
+
+        function saveSchoolSettings(e) {
+            e.preventDefault();
+            state.schoolName = document.getElementById('inputSchoolName').value;
+            state.timezone = document.getElementById('selectTimezone').value;
+            saveState();
+
+            document.getElementById('headerSchoolName').innerText = state.schoolName;
+            showToast("Pengaturan sekolah berhasil disimpan!", "success");
+        }
+
+        function handleLogoUpload(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    state.schoolLogo = evt.target.result;
+                    document.getElementById('headerLogoImg').src = state.schoolLogo;
+                    document.getElementById('previewLogo').src = state.schoolLogo;
+                    saveState();
+                    showToast("Logo sekolah berhasil diunggah!", "success");
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function resetToDefaultData() {
+            state.schedules = defaultSchedules;
+            state.sentences = defaultSentences;
+            state.manualButtons = defaultManualButtons;
+            state.schoolName = DEFAULT_SCHOOL_NAME;
+            state.schoolLogo = DEFAULT_LOGO;
+            saveState();
+            loadState();
+            renderAll();
+            showToast("Data dikembalikan ke setelan pabrik.", "info");
+        }
+
+        function switchTab(tabName) {
+            currentTab = tabName;
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-md');
+                btn.classList.add('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-700');
+            });
+
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            const activeNav = document.getElementById(`nav-${tabName}`);
+            activeNav.classList.remove('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-700');
+            activeNav.classList.add('bg-indigo-600', 'text-white', 'shadow-md');
+        }
+
+        function toggleDarkMode() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        function showToast(msg, type = "info") {
+            const toast = document.getElementById('toastNotification');
+            const toastMsg = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+
+            toastMsg.innerText = msg;
+
+            if (type === "success") {
+                toastIcon.className = "fa-solid fa-circle-check text-emerald-400 text-lg";
+            } else if (type === "error") {
+                toastIcon.className = "fa-solid fa-circle-exclamation text-rose-400 text-lg";
+            } else if (type === "bell") {
+                toastIcon.className = "fa-solid fa-bell text-amber-400 text-lg animate-bounce";
+            } else {
+                toastIcon.className = "fa-solid fa-circle-info text-blue-400 text-lg";
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
